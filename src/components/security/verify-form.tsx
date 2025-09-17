@@ -6,7 +6,7 @@ import { getOutpassById } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { AlertCircle, CheckCircle2, Loader2, User, Calendar, FileText } from "lucide-radix-icon";
+import { AlertCircle, CheckCircle2, Loader2, User, Calendar, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type PassDetails = OutpassRequest & { isValid: boolean };
