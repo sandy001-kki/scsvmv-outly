@@ -7,7 +7,7 @@ export default function SecurityDashboardPage() {
         <div className="container mx-auto max-w-2xl space-y-8">
             <div className="space-y-2 text-center">
                 <h1 className="text-3xl font-bold tracking-tight">Security Verification</h1>
-                <p className="text-muted-foreground">Enter an Outpass ID to verify its details and validity.</p>
+                <p className="text-muted-foreground">Scan a resident's QR code to verify their outpass.</p>
             </div>
             <VerifyForm />
         </div>

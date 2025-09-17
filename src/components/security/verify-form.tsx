@@ -1,28 +1,96 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect, useRef } from "react";
 import type { OutpassRequest } from "@/lib/data";
 import { getOutpassById } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { AlertCircle, CheckCircle2, Loader2, User, Calendar, FileText } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, User, Calendar, FileText, CameraOff, Video, ScanLine } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import jsQR from "jsqr";
+import { Skeleton } from "../ui/skeleton";
 
 type PassDetails = OutpassRequest & { isValid: boolean };
 
 export function VerifyForm() {
   const [isPending, startTransition] = useTransition();
-  const [passId, setPassId] = useState("");
   const [passDetails, setPassDetails] = useState<PassDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
 
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!passId) {
-        setError("Please enter an Outpass ID.");
-        return;
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const { toast } = useToast();
+
+  useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
+        setHasCameraPermission(true);
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this feature.',
+        });
+      }
+    };
+    getCameraPermission();
+
+    return () => {
+        if (videoRef.current && videoRef.current.srcObject) {
+            const stream = videoRef.current.srcObject as MediaStream;
+            stream.getTracks().forEach(track => track.stop());
+        }
     }
+  }, [toast]);
+
+  useEffect(() => {
+    let animationFrameId: number;
+
+    const scanQrCode = () => {
+        if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
+            const video = videoRef.current;
+            const canvas = canvasRef.current;
+            const context = canvas.getContext('2d');
+            
+            if (context) {
+                canvas.height = video.videoHeight;
+                canvas.width = video.videoWidth;
+                context.drawImage(video, 0, 0, canvas.width, canvas.height);
+                const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
+                const code = jsQR(imageData.data, imageData.width, imageData.height, {
+                    inversionAttempts: "dontInvert",
+                });
+
+                if (code) {
+                    handleVerification(code.data);
+                }
+            }
+        }
+        animationFrameId = requestAnimationFrame(scanQrCode);
+    };
+
+    if(hasCameraPermission && !passDetails && !isPending){
+      animationFrameId = requestAnimationFrame(scanQrCode);
+    }
+    
+    return () => {
+      cancelAnimationFrame(animationFrameId);
+    };
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasCameraPermission, isPending, passDetails]);
+
+  const handleVerification = (passId: string) => {
+    if (!passId || isPending) return;
+
     setError(null);
     setPassDetails(null);
 
@@ -36,10 +104,16 @@ export function VerifyForm() {
         setPassDetails({ ...result, isValid });
       } else {
         setError("Invalid Outpass ID. No request found.");
+        toast({
+          variant: "destructive",
+          title: "Verification Failed",
+          description: "Invalid Outpass ID. No request found.",
+        });
+        setTimeout(() => setError(null), 3000);
       }
     });
   };
-
+  
   const getCardBorderColor = () => {
     if (!passDetails) return "";
     return passDetails.isValid ? "border-accent" : "border-destructive";
@@ -47,24 +121,35 @@ export function VerifyForm() {
   
   return (
     <div className="space-y-6">
-      <Card>
-        <CardContent className="pt-6">
-            <form onSubmit={handleSubmit} className="flex gap-4">
-            <Input
-                type="text"
-                placeholder="Enter Outpass ID (e.g., OP-001)"
-                value={passId}
-                onChange={(e) => setPassId(e.target.value)}
-                className="text-base"
-            />
-            <Button type="submit" disabled={isPending}>
-                {isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : "Verify"}
-            </Button>
-            </form>
-        </CardContent>
-      </Card>
+        <Card>
+            <CardContent className="pt-6 relative">
+                 <div className="aspect-video w-full overflow-hidden rounded-md bg-muted flex items-center justify-center">
+                    {hasCameraPermission === null && <Skeleton className="h-full w-full" />}
+                    {hasCameraPermission === false && <div className="flex flex-col items-center gap-2 text-muted-foreground"><CameraOff className="h-12 w-12" /><span>No Camera Access</span></div>}
+                     <video ref={videoRef} className={cn("w-full h-full object-cover", { 'hidden': !hasCameraPermission })} autoPlay playsInline muted />
+                     <canvas ref={canvasRef} className="hidden" />
+                      {hasCameraPermission && (
+                        <div className="absolute inset-0 flex items-center justify-center">
+                            <ScanLine className="h-1/2 w-1/2 text-white/20 animate-pulse" />
+                        </div>
+                      )}
+                 </div>
+            </CardContent>
+             {passDetails && (
+                 <CardFooter>
+                    <Button onClick={() => setPassDetails(null)} className="w-full" variant="outline">Scan Another Pass</Button>
+                </CardFooter>
+            )}
+        </Card>
       
       {error && <p className="text-sm font-medium text-destructive">{error}</p>}
+
+      {isPending && !passDetails && (
+        <div className="flex items-center justify-center gap-2 text-muted-foreground">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          <span>Verifying...</span>
+        </div>
+      )}
 
       {passDetails && (
         <Card className={cn("transition-all", getCardBorderColor())}>
