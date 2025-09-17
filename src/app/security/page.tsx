@@ -1,3 +1,5 @@
+"use client";
+
 import { VerifyForm } from "@/components/security/verify-form";
 
 export default function SecurityDashboardPage() {
