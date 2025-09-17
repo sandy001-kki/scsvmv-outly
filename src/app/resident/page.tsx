@@ -1,0 +1,34 @@
+import { RequestForm } from "@/components/resident/request-form";
+import { RequestsList } from "@/components/resident/requests-list";
+import { getRequestsByResidentId } from "@/lib/data";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+
+const MOCK_RESIDENT_ID = "user-123";
+
+export default async function ResidentDashboardPage() {
+  const requests = await getRequestsByResidentId(MOCK_RESIDENT_ID);
+
+  return (
+    <div className="container mx-auto max-w-4xl space-y-8">
+      <div className="space-y-2">
+        <h1 className="text-3xl font-bold tracking-tight">My Dashboard</h1>
+        <p className="text-muted-foreground">Submit a new outpass request and track its status.</p>
+      </div>
+      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+        <div className="space-y-8">
+          <Card>
+            <CardHeader>
+              <CardTitle>New Outpass Request</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <RequestForm residentId={MOCK_RESIDENT_ID} />
+            </CardContent>
+          </Card>
+        </div>
+        <div className="space-y-8">
+            <RequestsList requests={requests} />
+        </div>
+      </div>
+    </div>
+  );
+}

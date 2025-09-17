@@ -1,32 +1,57 @@
-import { RequestForm } from "@/components/resident/request-form";
-import { RequestsList } from "@/components/resident/requests-list";
-import { getRequestsByResidentId } from "@/lib/data";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
-const MOCK_RESIDENT_ID = "user-123";
+import Link from 'next/link';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { ArrowRight, Shield, User, Users } from 'lucide-react';
 
-export default async function ResidentDashboardPage() {
-  const requests = await getRequestsByResidentId(MOCK_RESIDENT_ID);
+const roles = [
+  {
+    name: 'Student',
+    href: '/resident/login',
+    icon: <User className="h-10 w-10 text-primary" />,
+    description: 'Access your dashboard, submit and track outpass requests.',
+  },
+  {
+    name: 'Admin',
+    href: '/admin/login',
+    icon: <Users className="h-10 w-10 text-primary" />,
+    description: 'Manage all student requests and system settings.',
+  },
+  {
+    name: 'Security',
+    href: '/security/login',
+    icon: <Shield className="h-10 w-10 text-primary" />,
+    description: 'Verify outpasses and manage entry/exit logs.',
+  },
+];
 
+export default function RoleSelectionPage() {
   return (
-    <div className="container mx-auto max-w-4xl space-y-8">
-      <div className="space-y-2">
-        <h1 className="text-3xl font-bold tracking-tight">My Dashboard</h1>
-        <p className="text-muted-foreground">Submit a new outpass request and track its status.</p>
-      </div>
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className="space-y-8">
-          <Card>
-            <CardHeader>
-              <CardTitle>New Outpass Request</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <RequestForm residentId={MOCK_RESIDENT_ID} />
-            </CardContent>
-          </Card>
+    <div className="flex min-h-[calc(100vh-10rem)] items-center justify-center">
+      <div className="container mx-auto max-w-4xl space-y-8 px-4">
+        <div className="space-y-2 text-center">
+          <h1 className="text-4xl font-bold tracking-tight">Welcome to Outpassly</h1>
+          <p className="text-lg text-muted-foreground">
+            Please select your role to proceed.
+          </p>
         </div>
-        <div className="space-y-8">
-            <RequestsList requests={requests} />
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          {roles.map((role) => (
+            <Card key={role.name} className="flex transform-gpu flex-col transition-all duration-300 hover:-translate-y-1 hover:shadow-lg">
+              <CardHeader className="flex flex-col items-center gap-4 text-center">
+                {role.icon}
+                <CardTitle className="text-2xl">{role.name}</CardTitle>
+              </CardHeader>
+              <CardContent className="flex flex-1 flex-col text-center">
+                <p className="flex-1 text-muted-foreground">{role.description}</p>
+                <Button asChild className="mt-6">
+                  <Link href={role.href}>
+                    Login <ArrowRight className="ml-2 h-4 w-4" />
+                  </Link>
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
         </div>
       </div>
     </div>

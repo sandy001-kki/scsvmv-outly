@@ -3,14 +3,14 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { Menu, ShieldCheck, LayoutDashboard, Shield, Users } from "lucide-react";
+import { Menu, ShieldCheck, LayoutDashboard, Shield, Users, Home } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
 const navLinks = [
-  { href: "/", label: "My Dashboard", icon: LayoutDashboard },
+  { href: "/resident", label: "My Dashboard", icon: LayoutDashboard },
   { href: "/admin", label: "Admin", icon: Users },
   { href: "/security", label: "Security", icon: Shield },
 ];
@@ -18,6 +18,17 @@ const navLinks = [
 export function MobileNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  if (['/', '/resident/login', '/admin/login', '/security/login'].includes(pathname)) {
+    return (
+        <header className="flex h-14 items-center gap-4 border-b bg-background px-4">
+             <Link href="/" className="flex items-center gap-2 font-semibold">
+                <ShieldCheck className="h-6 w-6 text-primary" />
+                <span className="">Outpassly</span>
+            </Link>
+        </header>
+    )
+  }
 
   return (
     <header className="flex h-14 items-center gap-4 border-b bg-background px-4 md:hidden">
@@ -38,6 +49,16 @@ export function MobileNav() {
               <ShieldCheck className="h-6 w-6 text-primary" />
               <span className="">Outpassly</span>
             </Link>
+             <Link
+                href="/"
+                onClick={() => setOpen(false)}
+                className={cn(
+                  "flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground"
+                )}
+              >
+                <Home className="h-5 w-5" />
+                Home
+              </Link>
             {navLinks.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
@@ -45,7 +66,7 @@ export function MobileNav() {
                 onClick={() => setOpen(false)}
                 className={cn(
                   "flex items-center gap-4 px-2.5 text-muted-foreground hover:text-foreground",
-                  pathname === href && "text-foreground"
+                  pathname.startsWith(href) && href !== '/' && "text-foreground"
                 )}
               >
                 <Icon className="h-5 w-5" />
