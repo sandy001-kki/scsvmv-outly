@@ -6,17 +6,31 @@ import { ShieldCheck, LayoutDashboard, Shield, Users, Home } from "lucide-react"
 
 import { cn } from "@/lib/utils";
 
-const navLinks = [
-  { href: "/resident", label: "My Dashboard", icon: LayoutDashboard },
-  { href: "/admin", label: "Admin", icon: Users },
-  { href: "/security", label: "Security", icon: Shield },
+const commonLinks = [
+    { href: "/", label: "Home", icon: Home },
 ];
+
+const navLinks: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
+  resident: [
+    { href: "/resident", label: "My Dashboard", icon: LayoutDashboard },
+  ],
+  admin: [
+    { href: "/admin", label: "Admin", icon: Users },
+  ],
+  security: [
+    { href: "/security", label: "Security", icon: Shield },
+  ],
+};
+
 
 export function DesktopNav() {
   const pathname = usePathname();
+  const currentRole = pathname.split('/')[1];
 
-  if (['/', '/resident/login', '/admin/login', '/security/login'].includes(pathname)) {
-    return (
+  const linksToShow = navLinks[currentRole] || [];
+
+  if (['', 'resident', 'admin', 'security'].every(p => !pathname.startsWith(`/${p}`) || ['/resident/login', '/admin/login', '/security/login'].includes(pathname))) {
+     return (
        <aside className="hidden w-64 flex-col border-r bg-background md:flex">
          <div className="flex h-16 items-center border-b px-6">
             <Link href="/" className="flex items-center gap-2 font-semibold">
@@ -47,7 +61,7 @@ export function DesktopNav() {
               <Home className="h-4 w-4" />
               Home
             </Link>
-          {navLinks.map(({ href, label, icon: Icon }) => (
+          {linksToShow.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}

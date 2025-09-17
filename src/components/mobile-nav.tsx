@@ -9,19 +9,28 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 
-const navLinks = [
-  { href: "/resident", label: "My Dashboard", icon: LayoutDashboard },
-  { href: "/admin", label: "Admin", icon: Users },
-  { href: "/security", label: "Security", icon: Shield },
-];
+const navLinks: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
+  resident: [
+    { href: "/resident", label: "My Dashboard", icon: LayoutDashboard },
+  ],
+  admin: [
+    { href: "/admin", label: "Admin", icon: Users },
+  ],
+  security: [
+    { href: "/security", label: "Security", icon: Shield },
+  ],
+};
 
 export function MobileNav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const currentRole = pathname.split('/')[1];
 
-  if (['/', '/resident/login', '/admin/login', '/security/login'].includes(pathname)) {
+  const linksToShow = navLinks[currentRole] || [];
+
+  if (['', 'resident', 'admin', 'security'].every(p => !pathname.startsWith(`/${p}`) || ['/resident/login', '/admin/login', '/security/login'].includes(pathname))) {
     return (
-        <header className="flex h-14 items-center gap-4 border-b bg-background px-4">
+        <header className="flex h-14 items-center gap-4 border-b bg-background px-4 md:hidden">
              <Link href="/" className="flex items-center gap-2 font-semibold">
                 <ShieldCheck className="h-6 w-6 text-primary" />
                 <span className="">Outpassly</span>
@@ -59,7 +68,7 @@ export function MobileNav() {
                 <Home className="h-5 w-5" />
                 Home
               </Link>
-            {navLinks.map(({ href, label, icon: Icon }) => (
+            {linksToShow.map(({ href, label, icon: Icon }) => (
               <Link
                 key={href}
                 href={href}
