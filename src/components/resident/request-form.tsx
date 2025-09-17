@@ -1,6 +1,7 @@
 "use client";
 
-import { useFormState, useFormStatus } from "react-dom";
+import { useActionState } from "react";
+import { useFormStatus } from "react-dom";
 import { createOutpassRequest } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -23,7 +24,7 @@ function SubmitButton() {
 
 export function RequestForm({ residentId }: { residentId: string }) {
   const initialState = { message: null, errors: {} };
-  const [state, dispatch] = useFormState(createOutpassRequest, initialState);
+  const [state, dispatch] = useActionState(createOutpassRequest, initialState);
   const [startDate, setStartDate] = React.useState<Date>();
   const [endDate, setEndDate] = React.useState<Date>();
   const formRef = React.useRef<HTMLFormElement>(null);
