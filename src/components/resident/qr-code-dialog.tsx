@@ -9,6 +9,9 @@ import {
   DialogTitle,
   DialogDescription,
 } from '@/components/ui/dialog';
+import { useEffect, useState } from 'react';
+import QRCode from 'qrcode';
+import { Skeleton } from '../ui/skeleton';
 
 interface QrCodeDialogProps {
   request: OutpassRequest;
@@ -17,7 +20,19 @@ interface QrCodeDialogProps {
 }
 
 export function QrCodeDialog({ request, open, onOpenChange }: QrCodeDialogProps) {
-  const qrCodeUrl = `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(request.id)}`;
+  const [qrCodeUrl, setQrCodeUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (request?.id) {
+      QRCode.toDataURL(request.id, { width: 250 })
+        .then(url => {
+          setQrCodeUrl(url);
+        })
+        .catch(err => {
+          console.error(err);
+        });
+    }
+  }, [request?.id]);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -29,13 +44,17 @@ export function QrCodeDialog({ request, open, onOpenChange }: QrCodeDialogProps)
           </DialogDescription>
         </DialogHeader>
         <div className="flex items-center justify-center p-4">
-          <Image
-            src={qrCodeUrl}
-            alt={`QR Code for outpass ${request.id}`}
-            width={250}
-            height={250}
-            className="rounded-lg"
-          />
+          {qrCodeUrl ? (
+            <Image
+              src={qrCodeUrl}
+              alt={`QR Code for outpass ${request.id}`}
+              width={250}
+              height={250}
+              className="rounded-lg"
+            />
+          ) : (
+            <Skeleton className="h-[250px] w-[250px]" />
+          )}
         </div>
         <div className="text-center text-sm text-muted-foreground">
             <strong>ID:</strong> {request.id}
