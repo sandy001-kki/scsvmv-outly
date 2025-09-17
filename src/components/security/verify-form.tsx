@@ -1,16 +1,15 @@
 "use client";
 
-import { useState, useTransition, useEffect, useRef } from "react";
+import { useState, useTransition, useEffect, useRef, useCallback } from "react";
 import type { OutpassRequest } from "@/lib/data";
 import { getOutpassById } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
-import { AlertCircle, CheckCircle2, Loader2, User, Calendar, FileText, CameraOff, Video, ScanLine } from "lucide-react";
+import { AlertCircle, CheckCircle2, Loader2, User, Calendar, FileText, CameraOff, ScanLine, SwitchCamera } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import jsQR from "jsqr";
 import { Skeleton } from "../ui/skeleton";
+import jsQR from "jsqr";
 
 type PassDetails = OutpassRequest & { isValid: boolean };
 
@@ -19,30 +18,38 @@ export function VerifyForm() {
   const [passDetails, setPassDetails] = useState<PassDetails | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
+  const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
-    const getCameraPermission = async () => {
-      try {
-        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "environment" } });
-        setHasCameraPermission(true);
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-        }
-      } catch (error) {
-        console.error('Error accessing camera:', error);
-        setHasCameraPermission(false);
-        toast({
-          variant: 'destructive',
-          title: 'Camera Access Denied',
-          description: 'Please enable camera permissions in your browser settings to use this feature.',
-        });
+  const getCameraStream = useCallback(async () => {
+    // Stop any existing stream
+    if (videoRef.current && videoRef.current.srcObject) {
+      const stream = videoRef.current.srcObject as MediaStream;
+      stream.getTracks().forEach(track => track.stop());
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode } });
+      setHasCameraPermission(true);
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
       }
-    };
-    getCameraPermission();
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setHasCameraPermission(false);
+      toast({
+        variant: 'destructive',
+        title: 'Camera Access Denied',
+        description: 'Please enable camera permissions in your browser settings to use this feature.',
+      });
+    }
+  }, [facingMode, toast]);
+
+  useEffect(() => {
+    getCameraStream();
 
     return () => {
         if (videoRef.current && videoRef.current.srcObject) {
@@ -50,7 +57,7 @@ export function VerifyForm() {
             stream.getTracks().forEach(track => track.stop());
         }
     }
-  }, [toast]);
+  }, [getCameraStream]);
 
   useEffect(() => {
     let animationFrameId: number;
@@ -113,6 +120,10 @@ export function VerifyForm() {
       }
     });
   };
+
+  const handleSwitchCamera = () => {
+      setFacingMode(prev => prev === 'environment' ? 'user' : 'environment');
+  };
   
   const getCardBorderColor = () => {
     if (!passDetails) return "";
@@ -123,15 +134,26 @@ export function VerifyForm() {
     <div className="space-y-6">
         <Card>
             <CardContent className="pt-6 relative">
-                 <div className="aspect-video w-full overflow-hidden rounded-md bg-muted flex items-center justify-center">
+                 <div className="aspect-video w-full overflow-hidden rounded-md bg-muted flex items-center justify-center relative">
                     {hasCameraPermission === null && <Skeleton className="h-full w-full" />}
                     {hasCameraPermission === false && <div className="flex flex-col items-center gap-2 text-muted-foreground"><CameraOff className="h-12 w-12" /><span>No Camera Access</span></div>}
                      <video ref={videoRef} className={cn("w-full h-full object-cover", { 'hidden': !hasCameraPermission })} autoPlay playsInline muted />
                      <canvas ref={canvasRef} className="hidden" />
                       {hasCameraPermission && (
-                        <div className="absolute inset-0 flex items-center justify-center">
-                            <ScanLine className="h-1/2 w-1/2 text-white/20 animate-pulse" />
-                        </div>
+                        <>
+                            <div className="absolute inset-0 flex items-center justify-center">
+                                <ScanLine className="h-1/2 w-1/2 text-white/20 animate-pulse" />
+                            </div>
+                             <Button
+                                size="icon"
+                                variant="outline"
+                                className="absolute bottom-4 right-4 h-10 w-10 bg-black/50 hover:bg-black/70 text-white border-white/50"
+                                onClick={handleSwitchCamera}
+                            >
+                                <SwitchCamera className="h-5 w-5" />
+                                <span className="sr-only">Switch Camera</span>
+                            </Button>
+                        </>
                       )}
                  </div>
             </CardContent>
