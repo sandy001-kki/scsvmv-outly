@@ -54,13 +54,13 @@ export default function RoleSelectionPage() {
               </Card>
             ))}
           </div>
+           <div className="pt-8 text-center text-sm text-muted-foreground">
+                <Link href="https://kanchiuniv.ac.in/" target="_blank" rel="noopener noreferrer" className="hover:text-primary">
+                kanchiuniv.ac.in
+                </Link>
+            </div>
         </div>
       </div>
-       <footer className="py-4 text-center text-sm text-muted-foreground">
-        <Link href="https://kanchiuniv.ac.in/" target="_blank" rel="noopener noreferrer" className="hover:text-primary">
-          kanchiuniv.ac.in
-        </Link>
-      </footer>
     </div>
   );
 }
