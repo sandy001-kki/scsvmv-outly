@@ -52,6 +52,70 @@ export let outpassRequests: OutpassRequest[] = [
     }
 ];
 
+export interface StudentProfile {
+    id: string;
+    name: string;
+    registerNo: string;
+    course: string;
+    academicYear: string;
+    institution: string;
+    dob: string;
+    gender: string;
+    fatherName: string;
+    address: string;
+    contact: string;
+    email: string;
+    parentContact: string;
+}
+
+const studentProfiles: StudentProfile[] = [
+    {
+        id: 'user-123',
+        name: 'Jane Doe',
+        registerNo: 'SCSVMV-2024-0123',
+        course: 'B.E. Computer Science and Engineering',
+        academicYear: '2022-26 / IV / B',
+        institution: 'Sri Chandrasekharendra Saraswathi Viswa Mahavidyalaya',
+        dob: '15/08/2004',
+        gender: 'Female',
+        fatherName: 'John Doe',
+        address: '123 University Quarters, Enathur, Kanchipuram',
+        contact: '9876543210',
+        email: 'jane.doe@university.edu',
+        parentContact: '9876543211',
+    },
+    {
+        id: 'emp-456',
+        name: 'John Smith',
+        registerNo: 'SCSVMV-2023-0456',
+        course: 'B.Com General',
+        academicYear: '2021-24 / VI / A',
+        institution: 'Sri Chandrasekharendra Saraswathi Viswa Mahavidyalaya',
+        dob: '20/05/2003',
+        gender: 'Male',
+        fatherName: 'Robert Smith',
+        address: '456 University Quarters, Enathur, Kanchipuram',
+        contact: '9988776655',
+        email: 'john.smith@university.edu',
+        parentContact: '9988776656',
+    },
+    {
+        id: 'emp-789',
+        name: 'Peter Jones',
+        registerNo: 'SCSVMV-2025-0789',
+        course: 'M.B.A',
+        academicYear: '2023-25 / II / C',
+        institution: 'Sri Chandrasekharendra Saraswathi Viswa Mahavidyalaya',
+        dob: '10/11/2002',
+        gender: 'Male',
+        fatherName: 'David Jones',
+        address: '789 University Quarters, Enathur, Kanchipuram',
+        contact: '9786543210',
+        email: 'peter.jones@university.edu',
+        parentContact: '9786543211',
+    },
+];
+
 // Functions to interact with the data
 export async function getAllRequests(): Promise<OutpassRequest[]> {
   // sort by most recent
@@ -77,4 +141,13 @@ export function updateRequestStatus(id: string, status: 'Approved' | 'Rejected')
   if (requestIndex !== -1) {
     outpassRequests[requestIndex].status = status;
   }
+}
+
+export async function getStudentProfileById(id: string): Promise<StudentProfile | null> {
+    const profile = studentProfiles.find(p => p.id === id);
+    if (profile) {
+        // To avoid passing complex objects to client components
+        return JSON.parse(JSON.stringify(profile));
+    }
+    return null;
 }
