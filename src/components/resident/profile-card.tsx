@@ -41,8 +41,6 @@ interface ProfileCardProps {
 
 const sidebarNavItems = [
     { title: 'Personal Details', href: '#', icon: User },
-    { title: 'Home', href: '/', icon: Home },
-    { title: 'Logout', href: '/resident/login', icon: LogOut },
 ];
 
 export function ProfileCard({ details }: ProfileCardProps) {
