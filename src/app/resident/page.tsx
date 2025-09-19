@@ -50,11 +50,8 @@ export default async function ResidentDashboardPage() {
                  <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
                     <AccordionItem value="item-1">
                         <Card>
-                        <AccordionTrigger className="p-6">
-                             <CardTitle className="flex items-center gap-2 text-xl">
-                                <User className="h-5 w-5" />
-                                Student Profile
-                            </CardTitle>
+                        <AccordionTrigger className="p-6 justify-center">
+                             <User className="h-5 w-5" />
                         </AccordionTrigger>
                         <AccordionContent>
                            <ProfileCard details={MOCK_RESIDENT_DETAILS} />
