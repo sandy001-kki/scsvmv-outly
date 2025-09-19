@@ -35,19 +35,10 @@ export default async function ResidentDashboardPage() {
   return (
     <div className="container mx-auto max-w-4xl space-y-8">
         
-        {/* Profile Section */}
-        <Accordion type="single" collapsible className="w-full">
-            <AccordionItem value="item-1">
-                <Card>
-                <AccordionTrigger className="p-6 justify-center">
-                        <User className="h-5 w-5" />
-                </AccordionTrigger>
-                <AccordionContent>
-                    <ProfileCard details={MOCK_RESIDENT_DETAILS} />
-                </AccordionContent>
-                </Card>
-            </AccordionItem>
-        </Accordion>
+        <div className="space-y-2">
+            <h1 className="text-3xl font-bold tracking-tight">My Dashboard</h1>
+            <p className="text-muted-foreground">Manage your profile and outpass requests.</p>
+        </div>
 
         {/* New Outpass Request Section */}
         <Card>
@@ -62,6 +53,22 @@ export default async function ResidentDashboardPage() {
         {/* My Requests History Section */}
         <RequestsList requests={requests} />
 
+        {/* Profile Section */}
+        <Accordion type="single" collapsible className="w-full">
+            <AccordionItem value="item-1">
+                <Card>
+                <AccordionTrigger className="p-6">
+                    <div className="flex items-center gap-2">
+                        <User className="h-5 w-5" />
+                        <span className="font-semibold">Student Details</span>
+                    </div>
+                </AccordionTrigger>
+                <AccordionContent>
+                    <ProfileCard details={MOCK_RESIDENT_DETAILS} />
+                </AccordionContent>
+                </Card>
+            </AccordionItem>
+        </Accordion>
     </div>
   );
 }
