@@ -7,16 +7,7 @@ import {
 } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
-  Home,
-  BookOpen,
-  Calendar,
-  ClipboardList,
-  FileText,
-  DollarSign,
   GraduationCap,
-  Library,
-  User,
-  LogOut,
 } from 'lucide-react';
 import Link from 'next/link';
 
@@ -39,39 +30,12 @@ interface ProfileCardProps {
   details: ProfileDetails;
 }
 
-const sidebarNavItems = [
-    { title: 'Personal Details', href: '#', icon: User },
-];
-
 export function ProfileCard({ details }: ProfileCardProps) {
   return (
-    <div className="grid h-screen w-full lg:grid-cols-[280px_1fr]">
-      <div className="hidden border-r bg-gray-100/40 lg:block dark:bg-gray-800/40">
-        <div className="flex h-full max-h-screen flex-col gap-2">
-          <div className="flex h-[60px] items-center border-b px-6">
-            <Link className="flex items-center gap-2 font-semibold" href="#">
-              <GraduationCap className="h-6 w-6" />
-              <span>Student Details</span>
-            </Link>
-          </div>
-          <div className="flex-1 overflow-auto py-2">
-            <nav className="grid items-start px-4 text-sm font-medium">
-              {sidebarNavItems.map((item) => (
-                <Link
-                  key={item.title}
-                  className="flex items-center gap-3 rounded-lg px-3 py-2 text-gray-500 transition-all hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-50"
-                  href={item.href}
-                >
-                  <item.icon className="h-4 w-4" />
-                </Link>
-              ))}
-            </nav>
-          </div>
-        </div>
-      </div>
+    <div className="w-full">
       <div className="flex flex-col">
         <header className="flex h-14 lg:h-[60px] items-center gap-4 border-b bg-gray-100/40 px-6 dark:bg-gray-800/40">
-           <Link className="flex items-center gap-2 font-semibold lg:hidden" href="#">
+           <Link className="flex items-center gap-2 font-semibold" href="#">
               <GraduationCap className="h-6 w-6" />
               <span className="">Student Details</span>
             </Link>
