@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Shield, User, Users } from 'lucide-react';
+import { Logo } from '@/components/logo';
 
 const roles = [
   {
@@ -30,11 +31,14 @@ export default function RoleSelectionPage() {
     <div className="flex flex-col min-h-[calc(100vh-10rem)]">
       <div className="flex-grow flex items-center justify-center">
         <div className="container mx-auto max-w-4xl space-y-8 px-4">
-          <div className="space-y-2 text-center">
-            <h1 className="text-4xl font-bold tracking-tight">Welcome to Outpassly</h1>
-            <p className="text-lg text-muted-foreground">
-              Please select your role to proceed.
-            </p>
+          <div className="flex flex-col items-center space-y-4">
+            <Logo />
+            <div className="space-y-2 text-center">
+                <h1 className="text-4xl font-bold tracking-tight">Welcome to Outpassly</h1>
+                <p className="text-lg text-muted-foreground">
+                Please select your role to proceed.
+                </p>
+            </div>
           </div>
           <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
             {roles.map((role) => (

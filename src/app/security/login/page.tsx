@@ -5,6 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
+import { Logo } from "@/components/logo";
 
 export default function SecurityLoginPage() {
     const router = useRouter();
@@ -18,11 +19,14 @@ export default function SecurityLoginPage() {
   return (
     <div className="flex min-h-[calc(100vh-10rem)] items-center justify-center">
       <Card className="mx-auto max-w-sm">
-        <CardHeader>
-          <CardTitle className="text-2xl">Security Login</CardTitle>
-          <CardDescription>
-            Enter your credentials to access the security panel.
-          </CardDescription>
+        <CardHeader className="items-center">
+          <Logo />
+          <div className="text-center pt-4">
+            <CardTitle className="text-2xl">Security Login</CardTitle>
+            <CardDescription>
+              Enter your credentials to access the security panel.
+            </CardDescription>
+          </div>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="grid gap-4">
