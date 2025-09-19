@@ -4,7 +4,7 @@ export function Logo() {
   return (
     <div className="flex items-center gap-2">
       <Image
-        src="https://www.kanchiuniv.ac.in/assets/images/logo-inner.png"
+        src="https://www.kanchiuniv.ac.in/assets/images/logo.png"
         alt="SCSVMV Logo"
         width={40}
         height={40}
