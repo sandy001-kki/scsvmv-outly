@@ -8,7 +8,6 @@ import { Menu, LayoutDashboard, Shield, Users, Home } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Logo } from "./logo";
 
 const navLinks: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
   resident: [
@@ -29,13 +28,24 @@ export function MobileNav() {
 
   const linksToShow = navLinks[currentRole] || [];
 
+  const isLoginPage = ['/resident/login', '/admin/login', '/security/login'].includes(pathname);
+  const isHomePage = pathname === '/';
+
+  if (isLoginPage || isHomePage) {
+    return (
+        <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:hidden">
+            <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
+                Outpassly
+            </Link>
+        </header>
+    );
+  }
+
   return (
-    <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:hidden">
-      {!(
-        ['', 'resident', 'admin', 'security'].every(
-          (p) => !pathname.startsWith(`/${p}`) || ['/resident/login', '/admin/login', '/security/login'].includes(pathname)
-        )
-      ) && (
+    <header className="flex h-16 items-center justify-between gap-4 border-b bg-background px-4 md:hidden">
+        <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
+            Outpassly
+        </Link>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
             <Button size="icon" variant="outline" className="h-8 w-8">
@@ -50,7 +60,7 @@ export function MobileNav() {
                 className="mb-4 flex items-center gap-2 text-lg font-semibold"
                 onClick={() => setOpen(false)}
               >
-                <Logo />
+                Outpassly
               </Link>
               <Link
                   href="/"
@@ -79,10 +89,6 @@ export function MobileNav() {
             </nav>
           </SheetContent>
         </Sheet>
-      )}
-      <Link href="/" className="flex items-center gap-2 font-semibold md:hidden">
-        <Logo />
-      </Link>
     </header>
   );
 }

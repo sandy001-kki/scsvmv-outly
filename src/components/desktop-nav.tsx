@@ -2,13 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { LayoutDashboard, Shield, Users, Home } from "lucide-react";
+import { LayoutDashboard, Shield, Users, Home, PanelLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Logo } from "./logo";
-
-const commonLinks = [
-    { href: "/", label: "Home", icon: Home },
-];
+import { Button } from "./ui/button";
+import { useState } from "react";
 
 const navLinks: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
   resident: [
@@ -26,31 +23,42 @@ const navLinks: Record<string, { href: string; label: string; icon: React.Elemen
 export function DesktopNav() {
   const pathname = usePathname();
   const currentRole = pathname.split('/')[1];
+  const [isCollapsed, setIsCollapsed] = useState(false);
 
   const linksToShow = navLinks[currentRole] || [];
 
+  const isLoginPage = ['/resident/login', '/admin/login', '/security/login'].includes(pathname);
+  const isHomePage = pathname === '/';
+
+  if (isLoginPage || isHomePage) {
+    return null;
+  }
+
   return (
-    <aside className="hidden w-64 flex-col border-r bg-background md:flex">
-      <div className="flex h-16 items-center border-b px-3">
-        <Link href="/" className="flex items-center gap-2 font-semibold">
-          <Logo />
-        </Link>
+    <aside className={cn("hidden md:flex flex-col border-r bg-background transition-all duration-300", isCollapsed ? "w-16" : "w-64")}>
+      <div className={cn("flex h-16 items-center border-b px-3", isCollapsed ? "justify-center" : "justify-between")}>
+        {!isCollapsed && (
+            <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
+                Outpassly
+            </Link>
+        )}
+        <Button variant="ghost" size="icon" onClick={() => setIsCollapsed(!isCollapsed)}>
+            <PanelLeft className="h-5 w-5" />
+            <span className="sr-only">Toggle Sidebar</span>
+        </Button>
       </div>
-      {!(
-        ['', 'resident', 'admin', 'security'].every(
-          (p) => !pathname.startsWith(`/${p}`) || ['/resident/login', '/admin/login', '/security/login'].includes(pathname)
-        )
-      ) && (
         <div className="flex-1 overflow-auto py-2">
           <nav className="grid items-start px-4 text-sm font-medium">
               <Link
                 href="/"
                 className={cn(
-                  "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary"
+                  "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
+                   isCollapsed && "justify-center"
                 )}
+                 title="Home"
               >
                 <Home className="h-4 w-4" />
-                Home
+                {!isCollapsed && "Home"}
               </Link>
             {linksToShow.map(({ href, label, icon: Icon }) => (
               <Link
@@ -58,16 +66,17 @@ export function DesktopNav() {
                 href={href}
                 className={cn(
                   "flex items-center gap-3 rounded-lg px-3 py-2 text-muted-foreground transition-all hover:text-primary",
-                  pathname.startsWith(href) && href !== '/' && "bg-muted text-primary"
+                  pathname.startsWith(href) && href !== '/' && "bg-muted text-primary",
+                  isCollapsed && "justify-center"
                 )}
+                title={label}
               >
                 <Icon className="h-4 w-4" />
-                {label}
+                {!isCollapsed && label}
               </Link>
             ))}
           </nav>
         </div>
-      )}
     </aside>
   );
 }
