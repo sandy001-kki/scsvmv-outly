@@ -2,7 +2,6 @@ import { RequestForm } from "@/components/resident/request-form";
 import { RequestsList } from "@/components/resident/requests-list";
 import { getRequestsByResidentId } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Logo } from "@/components/logo";
 import { ProfileCard } from "@/components/resident/profile-card";
 import {
     Accordion,
@@ -34,46 +33,35 @@ export default async function ResidentDashboardPage() {
   const requests = await getRequestsByResidentId(MOCK_RESIDENT_ID);
 
   return (
-    <div className="container mx-auto max-w-6xl space-y-8">
-        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
-            <div className="md:col-span-1">
-                 <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
-                    <AccordionItem value="item-1">
-                        <Card>
-                        <AccordionTrigger className="p-6 justify-center">
-                             <User className="h-5 w-5" />
-                        </AccordionTrigger>
-                        <AccordionContent>
-                           <ProfileCard details={MOCK_RESIDENT_DETAILS} />
-                        </AccordionContent>
-                        </Card>
-                    </AccordionItem>
-                </Accordion>
-            </div>
-            <div className="space-y-4 md:col-span-2">
-                <div className="flex items-center justify-between">
-                    <p className="text-muted-foreground">Submit a new outpass request and track its status.</p>
-                    <div className="hidden md:block">
-                        <Logo />
-                    </div>
-                </div>
-                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-                    <div className="space-y-8">
-                        <Card>
-                            <CardHeader>
-                            <CardTitle>New Outpass Request</CardTitle>
-                            </CardHeader>
-                            <CardContent>
-                            <RequestForm residentId={MOCK_RESIDENT_ID} />
-                            </CardContent>
-                        </Card>
-                    </div>
-                    <div className="space-y-8">
-                        <RequestsList requests={requests} />
-                    </div>
-                </div>
-            </div>
-       </div>
+    <div className="container mx-auto max-w-4xl space-y-8">
+        
+        {/* Profile Section */}
+        <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
+            <AccordionItem value="item-1">
+                <Card>
+                <AccordionTrigger className="p-6 justify-center">
+                        <User className="h-5 w-5" />
+                </AccordionTrigger>
+                <AccordionContent>
+                    <ProfileCard details={MOCK_RESIDENT_DETAILS} />
+                </AccordionContent>
+                </Card>
+            </AccordionItem>
+        </Accordion>
+
+        {/* New Outpass Request Section */}
+        <Card>
+            <CardHeader>
+            <CardTitle>New Outpass Request</CardTitle>
+            </CardHeader>
+            <CardContent>
+            <RequestForm residentId={MOCK_RESIDENT_ID} />
+            </CardContent>
+        </Card>
+
+        {/* My Requests History Section */}
+        <RequestsList requests={requests} />
+
     </div>
   );
 }
