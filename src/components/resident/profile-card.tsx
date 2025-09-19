@@ -51,7 +51,7 @@ export function ProfileCard({ details }: ProfileCardProps) {
           <div className="flex h-[60px] items-center border-b px-6">
             <Link className="flex items-center gap-2 font-semibold" href="#">
               <GraduationCap className="h-6 w-6" />
-              <span>Student Portal</span>
+              <span>Student Details</span>
             </Link>
           </div>
           <div className="flex-1 overflow-auto py-2">
@@ -74,7 +74,7 @@ export function ProfileCard({ details }: ProfileCardProps) {
         <header className="flex h-14 lg:h-[60px] items-center gap-4 border-b bg-gray-100/40 px-6 dark:bg-gray-800/40">
            <Link className="flex items-center gap-2 font-semibold lg:hidden" href="#">
               <GraduationCap className="h-6 w-6" />
-              <span className="">Student Portal</span>
+              <span className="">Student Details</span>
             </Link>
         </header>
         <main className="flex-1 p-4 md:p-6">
