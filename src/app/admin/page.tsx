@@ -2,8 +2,8 @@ import { RequestsTable } from "@/components/admin/requests-table";
 import { Logo } from "@/components/logo";
 import { getAllRequests } from "@/lib/data";
 
-export default async function AdminDashboardPage() {
-    const requests = await getAllRequests();
+export default function AdminDashboardPage() {
+    const requests = getAllRequests();
     
     return (
         <div className="container mx-auto space-y-8">

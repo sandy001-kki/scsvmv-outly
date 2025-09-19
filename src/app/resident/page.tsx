@@ -7,8 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 const MOCK_RESIDENT_ID = "user-123";
 
 
-export default async function ResidentDashboardPage() {
-  const requests = await getRequestsByResidentId(MOCK_RESIDENT_ID);
+export default function ResidentDashboardPage() {
+  const requests = getRequestsByResidentId(MOCK_RESIDENT_ID);
 
   return (
     <div className="container mx-auto max-w-4xl space-y-8">

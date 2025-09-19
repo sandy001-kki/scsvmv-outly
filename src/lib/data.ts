@@ -129,12 +129,12 @@ const studentProfiles: StudentProfile[] = [
 ];
 
 // Functions to interact with the data
-export async function getAllRequests(): Promise<OutpassRequest[]> {
+export function getAllRequests(): OutpassRequest[] {
   // sort by most recent
   return outpassRequests.sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
-export async function getRequestsByResidentId(residentId: string): Promise<OutpassRequest[]> {
+export function getRequestsByResidentId(residentId: string): OutpassRequest[] {
   return outpassRequests.filter(req => req.residentId === residentId).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
@@ -174,7 +174,7 @@ export function recordOutpassScan(id: string): 'exit' | 'entry' | 'error' {
     return 'error';
 }
 
-export async function getStudentProfileById(id: string): Promise<StudentProfile | null> {
+export function getStudentProfileById(id: string): StudentProfile | null {
     const profile = studentProfiles.find(p => p.id === id);
     if (profile) {
         // To avoid passing complex objects to client components
@@ -183,7 +183,7 @@ export async function getStudentProfileById(id: string): Promise<StudentProfile 
     return null;
 }
 
-export async function getStudentProfileByResidentId(residentId: string): Promise<StudentProfile | null> {
+export function getStudentProfileByResidentId(residentId: string): StudentProfile | null {
     const profile = studentProfiles.find(p => p.id === residentId);
     if (profile) {
         // To avoid passing complex objects to client components
