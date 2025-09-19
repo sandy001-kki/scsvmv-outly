@@ -6,14 +6,27 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useRouter } from "next/navigation";
 import { Logo } from "@/components/logo";
+import { useState } from "react";
+import { useToast } from "@/hooks/use-toast";
 
 export default function AdminLoginPage() {
     const router = useRouter();
+    const { toast } = useToast();
+    const [username, setUsername] = useState("");
+    const [password, setPassword] = useState("");
+
 
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        // TODO: Implement actual login logic
-        router.push('/admin');
+        if (username === 'admin' && password === 'admin') {
+            router.push('/admin');
+        } else {
+            toast({
+                variant: "destructive",
+                title: "Login Failed",
+                description: "Invalid username or password.",
+            })
+        }
     }
 
   return (
@@ -32,11 +45,11 @@ export default function AdminLoginPage() {
           <form onSubmit={handleSubmit} className="grid gap-4">
             <div className="grid gap-2">
               <Label htmlFor="username">Username</Label>
-              <Input id="username" type="text" placeholder="adminuser" required />
+              <Input id="username" type="text" placeholder="admin" required value={username} onChange={(e) => setUsername(e.target.value)} />
             </div>
             <div className="grid gap-2">
               <Label htmlFor="password">Password</Label>
-              <Input id="password" type="password" required />
+              <Input id="password" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <Button type="submit" className="w-full">
               Login
