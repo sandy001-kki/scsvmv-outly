@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { addRequest, updateRequestStatus, outpassRequests, getStudentProfileByResidentId } from "./data";
+import { addRequest, updateRequestStatus, outpassRequests, getStudentProfileByResidentId, recordOutpassScan as recordScan } from "./data";
 import { revalidatePath } from "next/cache";
 
 const RequestSchema = z.object({
@@ -54,7 +54,7 @@ export async function createOutpassRequest(prevState: State, formData: FormData)
     };
   }
 
-  revalidatePath("/");
+  revalidatePath("/resident");
   revalidatePath("/admin");
   return {
     errors: {},
@@ -68,7 +68,7 @@ export async function updateOutpass(id: string, status: 'Approved' | 'Rejected')
     } catch (error) {
         return { message: 'Database Error: Failed to Update Request Status.' };
     }
-    revalidatePath('/');
+    revalidatePath('/resident');
     revalidatePath('/admin');
 }
 
@@ -86,4 +86,18 @@ export async function getStudentProfileByOutpassId(outpassId: string) {
     if (!request) return null;
     
     return getStudentProfileByResidentId(request.residentId);
+}
+
+export async function recordOutpassScan(outpassId: string) {
+    try {
+        const result = recordScan(outpassId);
+        if (result !== 'error') {
+            revalidatePath('/admin');
+            revalidatePath('/security');
+            return { success: true, type: result };
+        }
+        return { success: false, message: 'Failed to record scan.' };
+    } catch (error) {
+        return { success: false, message: 'Database Error: Failed to record scan.' };
+    }
 }

@@ -2,7 +2,7 @@
 
 import { useState, useTransition, useEffect, useRef, useCallback } from "react";
 import type { OutpassRequest, StudentProfile } from "@/lib/data";
-import { getOutpassById, getStudentProfileByOutpassId } from "@/lib/actions";
+import { getOutpassById, getStudentProfileByOutpassId, recordOutpassScan } from "@/lib/actions";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Loader2, CameraOff, ScanLine, SwitchCamera } from "lucide-react";
@@ -12,7 +12,8 @@ import { Skeleton } from "../ui/skeleton";
 import jsQR from "jsqr";
 import { VerificationResult } from "./verification-result";
 
-type PassDetails = OutpassRequest & { isValid: boolean };
+type VerificationResultType = 'valid_exit' | 'valid_entry' | 'already_exited' | 'already_entered' | 'invalid';
+type PassDetails = OutpassRequest & { resultType: VerificationResultType, scanType?: 'exit' | 'entry' | 'none' };
 type VerificationData = {
     passDetails: PassDetails;
     studentProfile: StudentProfile;
@@ -24,13 +25,13 @@ export function VerifyForm() {
   const [error, setError] = useState<string | null>(null);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   const [facingMode, setFacingMode] = useState<'environment' | 'user'>('environment');
+  const [isScanning, setIsScanning] = useState(true);
 
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const { toast } = useToast();
 
   const getCameraStream = useCallback(async () => {
-    // Stop any existing stream
     if (videoRef.current && videoRef.current.srcObject) {
       const stream = videoRef.current.srcObject as MediaStream;
       stream.getTracks().forEach(track => track.stop());
@@ -68,7 +69,7 @@ export function VerifyForm() {
     let animationFrameId: number;
 
     const scanQrCode = () => {
-        if (videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
+        if (isScanning && videoRef.current && videoRef.current.readyState === videoRef.current.HAVE_ENOUGH_DATA && canvasRef.current) {
             const video = videoRef.current;
             const canvas = canvasRef.current;
             const context = canvas.getContext('2d');
@@ -83,14 +84,17 @@ export function VerifyForm() {
                 });
 
                 if (code) {
+                    setIsScanning(false); // Stop scanning once a code is found
                     handleVerification(code.data);
                 }
             }
         }
-        animationFrameId = requestAnimationFrame(scanQrCode);
+        if (isScanning) {
+            animationFrameId = requestAnimationFrame(scanQrCode);
+        }
     };
 
-    if(hasCameraPermission && !verificationData && !isPending){
+    if(hasCameraPermission && !isPending){
       animationFrameId = requestAnimationFrame(scanQrCode);
     }
     
@@ -98,7 +102,7 @@ export function VerifyForm() {
       cancelAnimationFrame(animationFrameId);
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasCameraPermission, isPending, verificationData]);
+  }, [hasCameraPermission, isPending, isScanning]);
 
   const handleVerification = (passId: string) => {
     if (!passId || isPending) return;
@@ -108,30 +112,69 @@ export function VerifyForm() {
 
     startTransition(async () => {
       const passResult: OutpassRequest | null = await getOutpassById(passId);
-      if (passResult) {
-        const profileResult: StudentProfile | null = await getStudentProfileByOutpassId(passId);
-
-        if (profileResult) {
-            const now = new Date();
-            const startTime = new Date(passResult.startTime);
-            const endTime = new Date(passResult.endTime);
-            const isValid = passResult.status === 'Approved' && now >= startTime && now <= endTime;
-            
-            setVerificationData({
-                passDetails: { ...passResult, isValid },
-                studentProfile: profileResult
-            });
-        } else {
-             setError("Student profile not found for this outpass.");
-             toast({ variant: "destructive", title: "Verification Failed", description: "Student profile not found." });
-        }
-      } else {
+      if (!passResult) {
         setError("Invalid Outpass ID. No request found.");
-        toast({
-          variant: "destructive",
-          title: "Verification Failed",
-          description: "Invalid Outpass ID. No request found.",
-        });
+        toast({ variant: "destructive", title: "Verification Failed", description: "Invalid Outpass ID." });
+        setIsScanning(true); // Resume scanning
+        return;
+      }
+
+      const profileResult: StudentProfile | null = await getStudentProfileByOutpassId(passId);
+      if (!profileResult) {
+        setError("Student profile not found for this outpass.");
+        toast({ variant: "destructive", title: "Verification Failed", description: "Student profile not found." });
+        setIsScanning(true); // Resume scanning
+        return;
+      }
+
+      const now = new Date();
+      const startTime = new Date(passResult.startTime);
+      const endTime = new Date(passResult.endTime);
+      let resultType: VerificationResultType = 'invalid';
+      let scanType: 'exit' | 'entry' | 'none' = 'none';
+
+      if (passResult.status === 'Approved' && now >= startTime && now <= endTime) {
+        if (!passResult.exitTimestamp) {
+            resultType = 'valid_exit';
+            scanType = 'exit';
+        } else if (!passResult.entryTimestamp) {
+            resultType = 'valid_entry';
+            scanType = 'entry';
+        } else {
+            resultType = 'already_entered';
+        }
+      } else if (passResult.status === 'Approved' && passResult.exitTimestamp && !passResult.entryTimestamp) {
+        // Allow entry even if time is expired
+        resultType = 'valid_entry';
+        scanType = 'entry';
+      }
+
+      if (scanType !== 'none') {
+          const scanResult = await recordOutpassScan(passId);
+          if (scanResult.success) {
+            toast({
+                title: `Scan Recorded`,
+                description: `Student ${scanType} successfully logged.`,
+                variant: 'default',
+            });
+            // Re-fetch pass details to get updated timestamps
+             const updatedPassResult: OutpassRequest | null = await getOutpassById(passId);
+             if(updatedPassResult) {
+                setVerificationData({
+                    passDetails: { ...updatedPassResult, resultType, scanType },
+                    studentProfile: profileResult
+                });
+             }
+          } else {
+             setError("Failed to record scan. Please try again.");
+             toast({ variant: "destructive", title: "Action Failed", description: "Could not record scan." });
+             setIsScanning(true); // Resume scanning
+          }
+      } else {
+         setVerificationData({
+            passDetails: { ...passResult, resultType, scanType },
+            studentProfile: profileResult
+         });
       }
     });
   };
@@ -143,6 +186,7 @@ export function VerifyForm() {
   const handleReset = () => {
     setVerificationData(null);
     setError(null);
+    setIsScanning(true); // Resume scanning
   }
   
   if (isPending) {
@@ -176,6 +220,7 @@ export function VerifyForm() {
                             variant="outline"
                             className="absolute bottom-4 right-4 h-10 w-10 bg-black/50 hover:bg-black/70 text-white border-white/50"
                             onClick={handleSwitchCamera}
+                            disabled={!isScanning}
                         >
                             <SwitchCamera className="h-5 w-5" />
                             <span className="sr-only">Switch Camera</span>

@@ -22,7 +22,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
-import { Check, X, ChevronsUpDown, Loader2 } from "lucide-react";
+import { Check, X, ChevronsUpDown, LogIn, LogOut } from "lucide-react";
 import { StudentProfileDialog } from "./student-profile-dialog";
 import { getStudentProfileById } from "@/lib/data";
 
@@ -63,6 +63,11 @@ export function RequestsTable({ requests }: { requests: OutpassRequest[] }) {
     }
   };
 
+  const formatTimestamp = (date: Date | null) => {
+      if (!date) return '-';
+      return new Date(date).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
   return (
     <>
         <Card>
@@ -89,9 +94,10 @@ export function RequestsTable({ requests }: { requests: OutpassRequest[] }) {
                     <TableHeader>
                         <TableRow>
                         <TableHead>Resident</TableHead>
-                        <TableHead className="hidden md:table-cell">Reason</TableHead>
-                        <TableHead>Duration</TableHead>
+                        <TableHead className="hidden md:table-cell">Duration</TableHead>
                         <TableHead>Status</TableHead>
+                        <TableHead className="hidden sm:table-cell text-center">Checked Out</TableHead>
+                        <TableHead className="hidden sm:table-cell text-center">Checked In</TableHead>
                         <TableHead>Actions</TableHead>
                         </TableRow>
                     </TableHeader>
@@ -105,13 +111,28 @@ export function RequestsTable({ requests }: { requests: OutpassRequest[] }) {
                                     </Button>
                                     <div className="text-sm text-muted-foreground">{req.residentId}</div>
                                 </TableCell>
-                                <TableCell className="hidden md:table-cell max-w-xs truncate">{req.reason}</TableCell>
-                                <TableCell>
+                                <TableCell className="hidden md:table-cell">
                                     <div className="text-sm">{new Date(req.startTime).toLocaleDateString()}</div>
                                     <div className="text-sm text-muted-foreground">{new Date(req.endTime).toLocaleDateString()}</div>
                                 </TableCell>
                                 <TableCell>
                                     <Badge variant={getStatusVariant(req.status)}>{req.status}</Badge>
+                                </TableCell>
+                                <TableCell className="hidden sm:table-cell text-center">
+                                    {req.exitTimestamp ? (
+                                        <div className="flex items-center justify-center gap-2">
+                                            <LogOut className="h-4 w-4 text-green-600"/>
+                                            <span>{formatTimestamp(req.exitTimestamp)}</span>
+                                        </div>
+                                    ): ('-')}
+                                </TableCell>
+                                 <TableCell className="hidden sm:table-cell text-center">
+                                    {req.entryTimestamp ? (
+                                        <div className="flex items-center justify-center gap-2">
+                                            <LogIn className="h-4 w-4 text-blue-600"/>
+                                            <span>{formatTimestamp(req.entryTimestamp)}</span>
+                                        </div>
+                                    ): ('-')}
                                 </TableCell>
                                 <TableCell>
                                     {req.status === 'Pending' ? (
@@ -122,6 +143,7 @@ export function RequestsTable({ requests }: { requests: OutpassRequest[] }) {
                                             className="h-8 w-8 bg-green-50 text-green-600 hover:bg-green-100 hover:text-green-700 border-green-200"
                                             onClick={() => handleUpdateStatus(req.id, 'Approved')}
                                             disabled={isPending}
+                                            title="Approve"
                                         >
                                             <Check className="h-4 w-4" />
                                         </Button>
@@ -131,6 +153,7 @@ export function RequestsTable({ requests }: { requests: OutpassRequest[] }) {
                                             className="h-8 w-8 bg-red-50 text-red-600 hover:bg-red-100 hover:text-red-700 border-red-200"
                                             onClick={() => handleUpdateStatus(req.id, 'Rejected')}
                                             disabled={isPending}
+                                            title="Reject"
                                         >
                                             <X className="h-4 w-4" />
                                         </Button>
@@ -143,7 +166,7 @@ export function RequestsTable({ requests }: { requests: OutpassRequest[] }) {
                             ))
                         ) : (
                             <TableRow>
-                                <TableCell colSpan={5} className="text-center h-24">
+                                <TableCell colSpan={6} className="text-center h-24">
                                     No requests found for this filter.
                                 </TableCell>
                             </TableRow>

@@ -7,6 +7,8 @@ export interface OutpassRequest {
   endTime: Date;
   status: 'Pending' | 'Approved' | 'Rejected';
   createdAt: Date;
+  exitTimestamp: Date | null;
+  entryTimestamp: Date | null;
 }
 
 export let outpassRequests: OutpassRequest[] = [
@@ -19,6 +21,8 @@ export let outpassRequests: OutpassRequest[] = [
         endTime: new Date(new Date().setDate(new Date().getDate() + 3)),
         status: 'Approved',
         createdAt: new Date(new Date().setDate(new Date().getDate() - 2)),
+        exitTimestamp: null,
+        entryTimestamp: null,
     },
     {
         id: 'OP-002',
@@ -29,6 +33,8 @@ export let outpassRequests: OutpassRequest[] = [
         endTime: new Date(new Date().setDate(new Date().getDate() + 6)),
         status: 'Pending',
         createdAt: new Date(new Date().setDate(new Date().getDate() - 1)),
+        exitTimestamp: null,
+        entryTimestamp: null,
     },
     {
         id: 'OP-003',
@@ -39,6 +45,8 @@ export let outpassRequests: OutpassRequest[] = [
         endTime: new Date(new Date().setDate(new Date().getDate() - 2)),
         status: 'Rejected',
         createdAt: new Date(new Date().setDate(new Date().getDate() - 5)),
+        exitTimestamp: null,
+        entryTimestamp: null,
     },
     {
         id: 'OP-004',
@@ -49,6 +57,8 @@ export let outpassRequests: OutpassRequest[] = [
         endTime: new Date(new Date().setDate(new Date().getDate() - 7)),
         status: 'Approved',
         createdAt: new Date(new Date().setDate(new Date().getDate() - 8)),
+        exitTimestamp: new Date(new Date().setDate(new Date().getDate() - 7)),
+        entryTimestamp: new Date(new Date().setDate(new Date().getDate() - 7)),
     }
 ];
 
@@ -126,12 +136,14 @@ export async function getRequestsByResidentId(residentId: string): Promise<Outpa
   return outpassRequests.filter(req => req.residentId === residentId).sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
 }
 
-export function addRequest(request: Omit<OutpassRequest, 'id' | 'status' | 'createdAt'>): void {
+export function addRequest(request: Omit<OutpassRequest, 'id' | 'status' | 'createdAt' | 'exitTimestamp' | 'entryTimestamp'>): void {
   const newRequest: OutpassRequest = {
     ...request,
     id: `OP-${String(outpassRequests.length + 1).padStart(3, '0')}`,
     status: 'Pending',
     createdAt: new Date(),
+    exitTimestamp: null,
+    entryTimestamp: null,
   };
   outpassRequests.push(newRequest);
 }
@@ -141,6 +153,23 @@ export function updateRequestStatus(id: string, status: 'Approved' | 'Rejected')
   if (requestIndex !== -1) {
     outpassRequests[requestIndex].status = status;
   }
+}
+
+export function recordOutpassScan(id: string): 'exit' | 'entry' | 'error' {
+    const requestIndex = outpassRequests.findIndex(req => req.id === id);
+    if (requestIndex !== -1) {
+        const request = outpassRequests[requestIndex];
+        if (request.status === 'Approved') {
+            if (!request.exitTimestamp) {
+                outpassRequests[requestIndex].exitTimestamp = new Date();
+                return 'exit';
+            } else if (!request.entryTimestamp) {
+                outpassRequests[requestIndex].entryTimestamp = new Date();
+                return 'entry';
+            }
+        }
+    }
+    return 'error';
 }
 
 export async function getStudentProfileById(id: string): Promise<StudentProfile | null> {
