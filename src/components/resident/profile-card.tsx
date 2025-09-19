@@ -1,5 +1,4 @@
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { User } from "lucide-react";
+import { CardContent } from "@/components/ui/card";
 
 interface ProfileDetails {
     name: string;
@@ -22,28 +21,20 @@ interface ProfileCardProps {
 
 export function ProfileCard({ details }: ProfileCardProps) {
     return (
-        <Card>
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                    <User className="h-6 w-6" />
-                    Student Profile
-                </CardTitle>
-            </CardHeader>
-            <CardContent>
-                <div className="grid grid-cols-1 gap-x-8 gap-y-4 md:grid-cols-2">
-                    <ProfileField label="Student Name" value={details.name} />
-                    <ProfileField label="Register No." value={details.registerNo} />
-                    <ProfileField label="Course" value={details.course} />
-                    <ProfileField label="Academic Year / Semester / Section" value={details.academicYear} />
-                    <ProfileField label="Institution" value={details.institution} />
-                    <ProfileField label="D.O.B. / Gender" value={`${details.dob} / ${details.gender}`} />
-                    <ProfileField label="Father Name" value={details.fatherName} />
-                    <ProfileField label="Residential Address" value={details.address} />
-                    <ProfileField label="Student Contact Number / Email" value={`${details.contact} / ${details.email}`} />
-                    <ProfileField label="Parent Contact Number" value={details.parentContact} />
-                </div>
-            </CardContent>
-        </Card>
+        <CardContent>
+            <div className="grid grid-cols-1 gap-x-8 gap-y-4">
+                <ProfileField label="Student Name" value={details.name} />
+                <ProfileField label="Register No." value={details.registerNo} />
+                <ProfileField label="Course" value={details.course} />
+                <ProfileField label="Academic Year / Semester / Section" value={details.academicYear} />
+                <ProfileField label="Institution" value={details.institution} />
+                <ProfileField label="D.O.B. / Gender" value={`${details.dob} / ${details.gender}`} />
+                <ProfileField label="Father Name" value={details.fatherName} />
+                <ProfileField label="Residential Address" value={details.address} />
+                <ProfileField label="Student Contact Number / Email" value={`${details.contact} / ${details.email}`} />
+                <ProfileField label="Parent Contact Number" value={details.parentContact} />
+            </div>
+        </CardContent>
     );
 }
 

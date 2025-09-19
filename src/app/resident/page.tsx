@@ -4,6 +4,14 @@ import { getRequestsByResidentId } from "@/lib/data";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Logo } from "@/components/logo";
 import { ProfileCard } from "@/components/resident/profile-card";
+import {
+    Accordion,
+    AccordionContent,
+    AccordionItem,
+    AccordionTrigger,
+} from "@/components/ui/accordion"
+import { User } from "lucide-react";
+
 
 const MOCK_RESIDENT_ID = "user-123";
 const MOCK_RESIDENT_DETAILS = {
@@ -26,7 +34,7 @@ export default async function ResidentDashboardPage() {
   const requests = await getRequestsByResidentId(MOCK_RESIDENT_ID);
 
   return (
-    <div className="container mx-auto max-w-5xl space-y-8">
+    <div className="container mx-auto max-w-6xl space-y-8">
        <div className="flex items-center justify-between">
           <div className="space-y-2">
             <h1 className="text-3xl font-bold tracking-tight">My Dashboard</h1>
@@ -36,24 +44,43 @@ export default async function ResidentDashboardPage() {
             <Logo />
           </div>
        </div>
-
-       <ProfileCard details={MOCK_RESIDENT_DETAILS} />
-
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
-        <div className="space-y-8">
-          <Card>
-            <CardHeader>
-              <CardTitle>New Outpass Request</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <RequestForm residentId={MOCK_RESIDENT_ID} />
-            </CardContent>
-          </Card>
-        </div>
-        <div className="space-y-8">
-            <RequestsList requests={requests} />
-        </div>
-      </div>
+       
+       <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+            <div className="md:col-span-1">
+                 <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
+                    <AccordionItem value="item-1">
+                        <Card>
+                        <AccordionTrigger className="p-6">
+                             <CardTitle className="flex items-center gap-2 text-xl">
+                                <User className="h-5 w-5" />
+                                Student Profile
+                            </CardTitle>
+                        </AccordionTrigger>
+                        <AccordionContent>
+                           <ProfileCard details={MOCK_RESIDENT_DETAILS} />
+                        </AccordionContent>
+                        </Card>
+                    </AccordionItem>
+                </Accordion>
+            </div>
+            <div className="space-y-8 md:col-span-2">
+                <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
+                    <div className="space-y-8">
+                    <Card>
+                        <CardHeader>
+                        <CardTitle>New Outpass Request</CardTitle>
+                        </CardHeader>
+                        <CardContent>
+                        <RequestForm residentId={MOCK_RESIDENT_ID} />
+                        </CardContent>
+                    </Card>
+                    </div>
+                    <div className="space-y-8">
+                        <RequestsList requests={requests} />
+                    </div>
+                </div>
+            </div>
+       </div>
     </div>
   );
 }
