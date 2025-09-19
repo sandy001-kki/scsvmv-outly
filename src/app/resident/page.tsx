@@ -35,17 +35,7 @@ export default async function ResidentDashboardPage() {
 
   return (
     <div className="container mx-auto max-w-6xl space-y-8">
-       <div className="flex items-center justify-between">
-          <div className="space-y-2">
-            <h1 className="text-3xl font-bold tracking-tight">My Dashboard</h1>
-            <p className="text-muted-foreground">Submit a new outpass request and track its status.</p>
-          </div>
-          <div className="hidden md:block">
-            <Logo />
-          </div>
-       </div>
-       
-       <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+        <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
             <div className="md:col-span-1">
                  <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
                     <AccordionItem value="item-1">
@@ -60,17 +50,23 @@ export default async function ResidentDashboardPage() {
                     </AccordionItem>
                 </Accordion>
             </div>
-            <div className="space-y-8 md:col-span-2">
+            <div className="space-y-4 md:col-span-2">
+                <div className="flex items-center justify-between">
+                    <p className="text-muted-foreground">Submit a new outpass request and track its status.</p>
+                    <div className="hidden md:block">
+                        <Logo />
+                    </div>
+                </div>
                 <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
                     <div className="space-y-8">
-                    <Card>
-                        <CardHeader>
-                        <CardTitle>New Outpass Request</CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                        <RequestForm residentId={MOCK_RESIDENT_ID} />
-                        </CardContent>
-                    </Card>
+                        <Card>
+                            <CardHeader>
+                            <CardTitle>New Outpass Request</CardTitle>
+                            </CardHeader>
+                            <CardContent>
+                            <RequestForm residentId={MOCK_RESIDENT_ID} />
+                            </CardContent>
+                        </Card>
                     </div>
                     <div className="space-y-8">
                         <RequestsList requests={requests} />
