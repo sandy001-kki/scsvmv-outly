@@ -6,6 +6,7 @@ import { LayoutDashboard, Shield, Users, Home, PanelLeft } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "./ui/button";
 import { useState } from "react";
+import { Logo } from "./logo";
 
 const navLinks: Record<string, { href: string; label: string; icon: React.ElementType }[]> = {
   resident: [
@@ -38,9 +39,9 @@ export function DesktopNav() {
     <aside className={cn("hidden md:flex flex-col border-r bg-background transition-all duration-300", isCollapsed ? "w-16" : "w-64")}>
       <div className={cn("flex h-16 items-center border-b px-3", isCollapsed ? "justify-center" : "justify-between")}>
         {!isCollapsed && (
-            <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
-                Student local outpass
-            </Link>
+             <Link href="/" className="flex items-center gap-2 font-semibold">
+                <Logo />
+             </Link>
         )}
         <Button variant="ghost" size="icon" onClick={() => setIsCollapsed(!isCollapsed)}>
             <PanelLeft className="h-5 w-5" />
