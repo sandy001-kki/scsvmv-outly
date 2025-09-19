@@ -12,6 +12,8 @@ import { cn } from "@/lib/utils";
 import { format } from "date-fns";
 import React from "react";
 import { useToast } from "@/hooks/use-toast";
+import { Label } from "../ui/label";
+import { Input } from "../ui/input";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -73,6 +75,20 @@ export function RequestForm({ residentId }: { residentId: string }) {
         </div>
       </div>
       
+       <div className="space-y-2">
+        <Label htmlFor="attachment">Attach File (Optional)</Label>
+        <Input id="attachment" name="attachment" type="file" />
+         <div aria-live="polite" aria-atomic="true">
+            {state.errors?.attachment &&
+                state.errors.attachment.map((error: string) => (
+                <p className="mt-2 text-sm text-destructive" key={error}>
+                    {error}
+                </p>
+                ))}
+         </div>
+      </div>
+
+
       <div className="grid grid-cols-2 gap-4">
         <div className="space-y-2">
           <input type="hidden" name="startTime" value={startDate?.toISOString()} />

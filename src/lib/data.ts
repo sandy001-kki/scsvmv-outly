@@ -9,6 +9,7 @@ export interface OutpassRequest {
   createdAt: Date;
   exitTimestamp: Date | null;
   entryTimestamp: Date | null;
+  attachment?: string;
 }
 
 export let outpassRequests: OutpassRequest[] = [
@@ -23,6 +24,7 @@ export let outpassRequests: OutpassRequest[] = [
         createdAt: new Date(new Date().setDate(new Date().getDate() - 2)),
         exitTimestamp: null,
         entryTimestamp: null,
+        attachment: 'doctor_note.pdf',
     },
     {
         id: 'OP-002',

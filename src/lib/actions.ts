@@ -4,6 +4,10 @@ import { z } from "zod";
 import { addRequest, updateRequestStatus, outpassRequests, getStudentProfileByResidentId, recordOutpassScan as recordScan } from "./data";
 import { revalidatePath } from "next/cache";
 
+const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+const ACCEPTED_FILE_TYPES = ["image/jpeg", "image/jpg", "image/png", "image/webp", "application/pdf"];
+
+
 const RequestSchema = z.object({
   id: z.string(),
   residentId: z.string(),
@@ -12,11 +16,18 @@ const RequestSchema = z.object({
   endTime: z.coerce.date(),
   status: z.enum(["Pending", "Approved", "Rejected"]),
   createdAt: z.string(),
+  attachment: z.any().optional()
 });
 
-const CreateRequestSchema = RequestSchema.pick({ residentId: true, reason: true, startTime: true, endTime: true }).refine(data => data.endTime > data.startTime, {
+const CreateRequestSchema = RequestSchema.pick({ residentId: true, reason: true, startTime: true, endTime: true, attachment: true }).refine(data => data.endTime > data.startTime, {
     message: "End date must be after start date.",
     path: ["endTime"],
+}).refine(data => !data.attachment || data.attachment.size <= MAX_FILE_SIZE, {
+    message: `File is too big. Max size is 5MB.`,
+    path: ["attachment"]
+}).refine(data => !data.attachment || data.attachment.size === 0 || ACCEPTED_FILE_TYPES.includes(data.attachment.type), {
+    message: "Invalid file type. Only JPG, PNG, WebP and PDF files are accepted.",
+    path: ["attachment"]
 });
 
 export type State = {
@@ -24,16 +35,20 @@ export type State = {
     reason?: string[];
     startTime?: string[];
     endTime?: string[];
+    attachment?: string[];
   };
   message?: string | null;
 };
 
 export async function createOutpassRequest(prevState: State, formData: FormData) {
+    const file = formData.get('attachment') as File;
+
   const validatedFields = CreateRequestSchema.safeParse({
     residentId: formData.get("residentId"),
     reason: formData.get("reason"),
     startTime: formData.get("startTime"),
     endTime: formData.get("endTime"),
+    attachment: file.size > 0 ? file : undefined,
   });
 
   if (!validatedFields.success) {
@@ -42,10 +57,13 @@ export async function createOutpassRequest(prevState: State, formData: FormData)
       message: "Missing Fields. Failed to Create Request.",
     };
   }
+  
+  const { attachment, ...rest } = validatedFields.data;
 
   try {
     addRequest({
-        ...validatedFields.data,
+        ...rest,
+        attachment: attachment?.name,
         residentName: 'Jane Doe', // Mock data
     });
   } catch (error) {
