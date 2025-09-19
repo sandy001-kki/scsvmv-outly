@@ -63,7 +63,6 @@ export function ProfileCard({ details }: ProfileCardProps) {
                   href={item.href}
                 >
                   <item.icon className="h-4 w-4" />
-                  {item.title}
                 </Link>
               ))}
             </nav>
