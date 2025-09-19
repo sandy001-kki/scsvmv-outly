@@ -36,7 +36,7 @@ export default async function ResidentDashboardPage() {
     <div className="container mx-auto max-w-4xl space-y-8">
         
         {/* Profile Section */}
-        <Accordion type="single" collapsible defaultValue="item-1" className="w-full">
+        <Accordion type="single" collapsible className="w-full">
             <AccordionItem value="item-1">
                 <Card>
                 <AccordionTrigger className="p-6 justify-center">
