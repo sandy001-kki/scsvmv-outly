@@ -39,7 +39,7 @@ export function DesktopNav() {
       <div className={cn("flex h-16 items-center border-b px-3", isCollapsed ? "justify-center" : "justify-between")}>
         {!isCollapsed && (
             <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
-                Outpassly
+                Student local outpass
             </Link>
         )}
         <Button variant="ghost" size="icon" onClick={() => setIsCollapsed(!isCollapsed)}>

@@ -34,7 +34,7 @@ export default function RoleSelectionPage() {
           <div className="flex flex-col items-center space-y-4">
             <Logo />
             <div className="space-y-2 text-center">
-                <h1 className="text-4xl font-bold tracking-tight">Welcome to Outpassly</h1>
+                <h1 className="text-4xl font-bold tracking-tight">Welcome to Student local outpass</h1>
                 <p className="text-lg text-muted-foreground">
                 Please select your role to proceed.
                 </p>

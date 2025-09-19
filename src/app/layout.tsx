@@ -6,7 +6,7 @@ import { DesktopNav } from '@/components/desktop-nav';
 import { MobileNav } from '@/components/mobile-nav';
 
 export const metadata: Metadata = {
-  title: 'Outpassly',
+  title: 'Student local outpass',
   description: 'Streamlined outpass management system for residents and admins.',
 };
 

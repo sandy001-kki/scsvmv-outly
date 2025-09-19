@@ -35,7 +35,7 @@ export function MobileNav() {
     return (
         <header className="flex h-16 items-center gap-4 border-b bg-background px-4 md:hidden">
             <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
-                Outpassly
+                Student local outpass
             </Link>
         </header>
     );
@@ -44,7 +44,7 @@ export function MobileNav() {
   return (
     <header className="flex h-16 items-center justify-between gap-4 border-b bg-background px-4 md:hidden">
         <Link href="/" className="flex items-center gap-2 font-semibold text-lg">
-            Outpassly
+            Student local outpass
         </Link>
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger asChild>
@@ -60,7 +60,7 @@ export function MobileNav() {
                 className="mb-4 flex items-center gap-2 text-lg font-semibold"
                 onClick={() => setOpen(false)}
               >
-                Outpassly
+                Student local outpass
               </Link>
               <Link
                   href="/"
