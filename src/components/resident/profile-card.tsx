@@ -41,13 +41,6 @@ interface ProfileCardProps {
 
 const sidebarNavItems = [
     { title: 'Personal Details', href: '#', icon: User },
-    { title: 'Attendance', href: '#', icon: Calendar },
-    { title: 'Internal Marks', href: '#', icon: ClipboardList },
-    { title: 'Course Details', href: '#', icon: BookOpen },
-    { title: 'Exam Application/Hall Ticket', href: '#', icon: FileText },
-    { title: 'Fee Details / Online Payment', href: '#', icon: DollarSign },
-    { title: 'Graduate/Post Graduate Degree', href: '#', icon: GraduationCap },
-    { title: 'Library', href: '#', icon: Library },
     { title: 'Home', href: '/', icon: Home },
     { title: 'Logout', href: '/resident/login', icon: LogOut },
 ];
