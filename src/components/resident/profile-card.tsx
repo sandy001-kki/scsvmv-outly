@@ -46,7 +46,7 @@ export function ProfileCard({ details }: ProfileCardProps) {
               <CardHeader>
                 <CardTitle>Personal Details</CardTitle>
               </CardHeader>
-              <CardContent className="grid gap-8 md:grid-cols-2">
+              <CardContent className="grid gap-8">
                 <div className="flex items-center gap-4">
                   <Avatar className="h-24 w-24">
                     <AvatarImage alt="Student Avatar" src="https://picsum.photos/seed/1/200/200" data-ai-hint="profile picture" />
@@ -58,15 +58,6 @@ export function ProfileCard({ details }: ProfileCardProps) {
                       {details.registerNo}
                     </div>
                   </div>
-                </div>
-                <div className="relative aspect-[4/3] w-full max-w-[200px] overflow-hidden rounded-lg">
-                  <Image
-                    alt="Founder"
-                    className="object-cover"
-                    src="https://www.kanchiuniv.ac.in/assets/images/founder.jpg"
-                    fill
-                    data-ai-hint="founder image"
-                  />
                 </div>
               </CardContent>
             </Card>
