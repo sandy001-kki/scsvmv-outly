@@ -1,7 +1,7 @@
 "use server";
 
 import { z } from "zod";
-import { addRequest, updateRequestStatus, outpassRequests } from "./data";
+import { addRequest, updateRequestStatus, outpassRequests, getStudentProfileByResidentId } from "./data";
 import { revalidatePath } from "next/cache";
 
 const RequestSchema = z.object({
@@ -79,4 +79,11 @@ export async function getOutpassById(id: string) {
         return JSON.parse(JSON.stringify(request));
     }
     return null;
+}
+
+export async function getStudentProfileByOutpassId(outpassId: string) {
+    const request = outpassRequests.find(req => req.id === outpassId);
+    if (!request) return null;
+    
+    return getStudentProfileByResidentId(request.residentId);
 }

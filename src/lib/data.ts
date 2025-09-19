@@ -151,3 +151,12 @@ export async function getStudentProfileById(id: string): Promise<StudentProfile 
     }
     return null;
 }
+
+export async function getStudentProfileByResidentId(residentId: string): Promise<StudentProfile | null> {
+    const profile = studentProfiles.find(p => p.id === residentId);
+    if (profile) {
+        // To avoid passing complex objects to client components
+        return JSON.parse(JSON.stringify(profile));
+    }
+    return null;
+}
